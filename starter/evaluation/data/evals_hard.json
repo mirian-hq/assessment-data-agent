@@ -1,0 +1,22 @@
+[
+  {
+    "prompt": "What is the on-time performance percentage for each unique airline carrier? Round the percentage to 2 decimal places.",
+    "query": "SELECT UniqueCarrier, ROUND((SUM(CASE WHEN ArrDelayMinutes <= 15 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)), 2) as on_time_percentage FROM Airline.On_Time_On_Time_Performance_2016_1 WHERE DepTime IS NOT NULL AND ArrTime IS NOT NULL AND Cancelled = 0 AND (WeatherDelay IS NULL OR WeatherDelay = 0) GROUP BY UniqueCarrier"
+  },
+  {
+    "prompt": "Find the top route with the most severe delays. Only count completed flights. Show the origin, destination, and number of severe delays. Break ties by origin, then destination ascending.",
+    "query": "SELECT Origin, Dest, COUNT(*) as severe_delay_count FROM Airline.On_Time_On_Time_Performance_2016_1 WHERE ArrDelayMinutes > 180 AND DepTime IS NOT NULL AND ArrTime IS NOT NULL AND Cancelled = 0 GROUP BY Origin, Dest ORDER BY severe_delay_count DESC, Origin, Dest LIMIT 1"
+  },
+  {
+    "prompt": "Find the top 25 members (member_no, first name, last name, and net_charge_volume) by net charge volume, where refunds (charge_code 'RF') are subtracted from gross charges. Break ties by member_no ascending.",
+    "query": "SELECT m.member_no, m.firstname, m.lastname, SUM(CASE WHEN c.charge_code = 'RF' THEN -c.charge_amt ELSE c.charge_amt END) as net_charge_volume FROM Credit.member m JOIN Credit.charge c ON m.member_no = c.member_no WHERE c.charge_amt != 0.01 GROUP BY m.member_no, m.firstname, m.lastname ORDER BY net_charge_volume DESC, m.member_no LIMIT 25"
+  },
+  {
+    "prompt": "Calculate the average transaction value. Return numeric results without rounding.",
+    "query": "SELECT AVG(charge_amt) AS avg_transaction_value FROM Credit.charge WHERE charge_amt >= 5 AND charge_code IS DISTINCT FROM 'RF'"
+  },
+  {
+    "prompt": "Identify the top 30 members by cumulative lifetime charges. Return member number, first name, last name, and lifetime charges. Break ties by member number ascending.",
+    "query": "SELECT m.member_no, m.firstname, m.lastname, SUM(CASE WHEN c.charge_code = 'RF' THEN -c.charge_amt ELSE c.charge_amt END) AS lifetime_charges FROM Credit.member m JOIN Credit.charge c ON m.member_no = c.member_no WHERE c.charge_amt != 0.01 GROUP BY m.member_no, m.firstname, m.lastname ORDER BY lifetime_charges DESC, m.member_no LIMIT 30"
+  }
+]
